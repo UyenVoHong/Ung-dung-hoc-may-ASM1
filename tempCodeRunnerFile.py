@@ -1,0 +1,1 @@
+print(f"Total lines: {len(lines)}")
