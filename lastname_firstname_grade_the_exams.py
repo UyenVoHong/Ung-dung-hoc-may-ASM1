@@ -47,10 +47,95 @@ def analyze_and_report(lines):
     print(f"Total valid lines of data: {len(valid_students)}")
     print(f"Total invalid lines of data: {invalid_count}")
     return valid_students
+# Task 3: Chấm điểm dựa theo đáp án
+def grade_students(valid_students):
+    # Answer key cho 25 câu hỏi
+    answer_key = [
+        'B','A','D','D','C','B','D','A','C','C','D'
+        ,'B','A','B','A','C','B','D','A','C','A','A','B','D','D'
+    ]
+    scores = []                        # Danh sách điểm từng sinh viên
+    skipped_count = [0] * 25           # Số lượt bỏ trống từng câu
+    wrong_count = [0] * 25             # Số lượt sai từng câu
+    # Chấm điểm cho từng sinh viên
+    for student in valid_students:
+        answers = student[1:]
+        score = 0
 
+        for i in range(25):
+            student_ans = answers[i].strip()
+            correct_ans = answer_key[i]
+            # Câu bị bỏ trống
+            if student_ans == "":
+                skipped_count[i] += 1
+                score += 0
+            # Câu trả lời đúng
+            elif student_ans == correct_ans:
+                score += 4
+            # Câu trả lời sai
+            else:
+                wrong_count[i] += 1
+                score -= 1
+        scores.append(score)
+    return scores, skipped_count, wrong_count
+# Thống kê kết quả lớp học
+def print_statistics(scores, skipped_count, wrong_count, total_students):
+    # Sắp xếp điểm để tính median
+    scores_sorted = sorted(scores)
+    # 3.1 Số học sinh đạt điểm cao (>80)
+    high_scores_count = sum(1 for s in scores if s > 80)
+    print(f"\nTotal student of high scores: {high_scores_count}")
+    # 3.2: Điểm trung bình (Mean) – làm tròn 3 số thập phân
+    mean_score = sum(scores) / len(scores)
+    print(f"Mean (average) score: {mean_score:.3f}")
+    # 3.3 Điểm cao nhất
+    highest = max(scores)
+    print(f"Highest score: {highest}")
+    # 3.4 Điểm thấp nhất
+    lowest = min(scores)
+    print(f"Lowest score: {lowest}")
+    # 3.5 Range
+    score_range = highest - lowest
+    print(f"Range of scores: {score_range}")
+    # 3.6 Median
+    n = len(scores_sorted)
+    if n % 2 == 1:
+        median = scores_sorted[n // 2]
+    else:
+        median = (scores_sorted[n//2 - 1] + scores_sorted[n//2]) / 2
+    print(f"Median score: {int(median)}")
+    # 3.7 – Các câu bỏ trống nhiều nhất
+    max_skips = max(skipped_count)
+    skip_output = []
+    for i, count in enumerate(skipped_count):
+        if count == max_skips:
+            ratio = count / total_students
+            skip_output.append(f"{i+1} - {count} - {ratio:.2f}")
+    print(" ")
+    print("Question that most people skip: " + ", ".join(skip_output))
+    # 3.8 – Các câu trả lời sai nhiều nhất
+    max_wrong = max(wrong_count)
+    wrong_output = []
+    for i, count in enumerate(wrong_count):
+        if count == max_wrong:
+            ratio = count / total_students
+            wrong_output.append(f"{i+1} - {count} - {ratio:.2f}")
+    print(" ")
+    print("Question that most people answer incorrectly: " + ", ".join(wrong_output))
+
+# Chạy chương trình chính
 if __name__ == "__main__": 
     lines = open_class_file()
     valid_students = analyze_and_report(lines)
 
+    if len(valid_students) > 0:
+        print("")
 
-    
+        scores, skipped_count, wrong_count = grade_students(valid_students)
+
+        print_statistics(
+            scores,
+            skipped_count,
+            wrong_count,
+            len(valid_students)
+        )
