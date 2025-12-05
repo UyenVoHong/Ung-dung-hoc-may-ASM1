@@ -1,1 +1,1 @@
-print(f"Total lines: {len(lines)}")
+valid_students

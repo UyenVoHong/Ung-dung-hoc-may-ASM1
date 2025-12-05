@@ -10,7 +10,7 @@ def open_class_file():
                 # Nếu file tồn tại -> báo thành công và đọc nội dung file
                 print(f"Successfully opened {filename}.txt")
                 lines = file.readlines()
-                return lines
+                return filename, lines
         except FileNotFoundError:
             # Nếu file không tồn tại → thông báo và lặp lại
             print("File cannot be found. Please try again.\n")
@@ -123,9 +123,23 @@ def print_statistics(scores, skipped_count, wrong_count, total_students):
     print(" ")
     print("Question that most people answer incorrectly: " + ", ".join(wrong_output))
 
+# Task 4: Ghi file kết quả điểm của từng sinh viên
+
+def write_grade_file(filename, valid_students, scores):
+    base_name = filename.replace(".txt", "")
+    output_filename = f"{base_name}_grades.txt"
+
+    with open(output_filename, "w") as out:
+        for student, score in zip(valid_students, scores):
+            student_id = student[0]
+            out.write(f"{student_id},{score}\n")
+
+    print(f"\nSuccessfully wrote results to {output_filename}")
+
+
 # Chạy chương trình chính
 if __name__ == "__main__": 
-    lines = open_class_file()
+    filename, lines = open_class_file()
     valid_students = analyze_and_report(lines)
 
     if len(valid_students) > 0:
@@ -139,3 +153,4 @@ if __name__ == "__main__":
             wrong_count,
             len(valid_students)
         )
+        write_grade_file(filename + ".txt", valid_students, scores)
